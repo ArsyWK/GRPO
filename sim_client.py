@@ -13,8 +13,8 @@ from sandbox import (Citizen, EpisodeStats, Sandbox, apply_action, build_observa
                      episode_reward, rules_text)
 from watch import watch
 
-MAYOR_EVERY_SEC = 60          # mayor decides once per simulated minute
-MAX_IDLE_TURNS = 10           # stop after this many mayor turns with no build
+MAYOR_EVERY_SEC = 60
+MAX_IDLE_TURNS = 10
 
 
 @dataclass

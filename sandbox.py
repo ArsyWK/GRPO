@@ -3,11 +3,20 @@ from typing import Literal, Optional
 
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-
+from Event import Event
 from Building_Type import Building, Shell, BUILDING_CLASSES
+
 
 STRESS_THRESHOLD = 60
 MAX_BUILDS_PER_TURN = 3
+
+class Resource:
+    GOODS:int=0
+    FOOD:int = 0
+    SHIRT:int = 0
+    COTTON:int = 0
+    WOOD:int =0
+    REPUTATION:int =0
 
 
 class Sandbox:
@@ -16,6 +25,9 @@ class Sandbox:
         self.max_citizen = max_citizen
         self.citizens: list["Citizen"] = []
         self.complain_box: list[str] = []
+        self.woods,cotton,shirt= 0
+        self.event_list:list[Event] =[]
+
 
     def free_space(self) -> int:
         return self.space.count(None)
@@ -31,6 +43,13 @@ class Sandbox:
 
     def homeless(self) -> int:
         return sum(c.home is None for c in self.citizens)
+
+    def tick_fire(self):
+        for build in self.buildings():
+            if build.built:
+                build.fire+=build.FIRERATE_PER_MIN / 60
+
+
 
     def unmet_demands(self) -> list[tuple[str, int, int, float]]:
         out = []
@@ -62,6 +81,7 @@ class Sandbox:
         self.space[self.space.index(None)] = building
         return building
 
+
     def tick(self) -> None:
         for c in self.citizens:
             if c.home is None:
@@ -76,6 +96,7 @@ class Sandbox:
                 if sites:
                     sites[0].worker, c.site = c, sites[0]
             c.work_step()
+
 
 
 class Citizen:
@@ -128,7 +149,6 @@ class Citizen:
         return {"sender": self.name, "messages": f"{self.name}[{stress_level}]: {styled}"}
 
 
-# ----------------------------------------------------------------------------- Mayor interface
 def rules_text() -> str:
     """Domain description sent to the server, which wraps it in the Mayor's system prompt."""
     return ("Shell gives homes (2 people each). Every other kind supplies the town; each finished "
@@ -173,7 +193,6 @@ def apply_action(sb: Sandbox, builds: list[str]) -> tuple[list[str], int]:
     return results, wasted
 
 
-# ----------------------------------------------------------------------------- reward model
 @dataclass
 class EpisodeStats:
     ticks: int = 0
